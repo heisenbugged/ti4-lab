@@ -44,11 +44,14 @@ register.registerMetric(socketEventsTotal);
 register.registerMetric(socketConnections);
 register.registerMetric(eventLoopLag);
 
+// Labels must stay low-cardinality: anything not matched by an Express route
+// (static files, bot probes) collapses into a fixed bucket.
 const routeForRequest = (req: Request) => {
-  if (req.path.startsWith("/assets/")) return "/assets/*";
-  if (req.path.startsWith("/socket.io/")) return "/socket.io/*";
-  if (req.path.startsWith("/_serverFn/")) return "/_serverFn/*";
-  return req.route?.path?.toString() ?? req.path;
+  const path = req.originalUrl.split("?")[0];
+  if (path.startsWith("/assets/")) return "/assets/*";
+  if (path.startsWith("/socket.io/")) return "/socket.io/*";
+  if (path.startsWith("/_serverFn/")) return "/_serverFn/*";
+  return req.route?.path?.toString() ?? "static";
 };
 
 export const metricsMiddleware = (
