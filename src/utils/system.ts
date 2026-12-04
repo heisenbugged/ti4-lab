@@ -79,6 +79,10 @@ export function getSystemPool(sets: GameSet[]) {
     systemPool.push(...thunderSystemIds);
   }
 
+  if (sets.includes("albion")) {
+    systemPool.push("ALBION");
+  }
+
   return systemPool;
 }
 

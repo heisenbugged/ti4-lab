@@ -34,7 +34,11 @@ import { SlicesConfigurationSection } from "./-components/SlicesConfigurationSec
 import { KingsConfigurationSection } from "./-components/KingsConfigurationSection";
 import { DraftConfigurationPanel } from "./-components/DraftConfigurationPanel";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
-import { useDraftSettingsBuilder, useDraftNavigation } from "./-hooks";
+import {
+  useDraftSettingsBuilder,
+  useDraftNavigation,
+  useExtraTileGameSets,
+} from "./-hooks";
 import { buildInitialTexasDraft } from "~/draft/buildInitialDraft";
 import {
   getTexasSlotCounts,
@@ -68,7 +72,12 @@ type PrechoiceSearch = {
   /** Slices seeded from the map generator (see encodeSeededMapData). */
   mapSlices?: string;
   draftType?: ChoosableDraftType;
+  /** Adds the custom Albion tile to the tile pool (?albion=1). */
+  albion?: boolean;
 };
+
+const isTruthyParam = (value: unknown) =>
+  value === true || value === 1 || value === "1" || value === "true";
 
 export const Route = createFileRoute("/draft/prechoice")({
   validateSearch: (search): PrechoiceSearch => ({
@@ -78,6 +87,7 @@ export const Route = createFileRoute("/draft/prechoice")({
       typeof search.draftType === "string" && search.draftType in MAPS
         ? (search.draftType as ChoosableDraftType)
         : undefined,
+    albion: isTruthyParam(search.albion) || undefined,
   }),
   component: DraftPrechoice,
 });
@@ -101,7 +111,9 @@ function DraftPrechoice() {
     discord,
     mapSlices: mapSlicesString,
     draftType: selectedDraftType,
+    albion,
   } = Route.useSearch();
+  const extraTileGameSets = useExtraTileGameSets();
   const discordData = useMemo(() => decodeDiscordData(discord), [discord]);
   const [hoveredMapType, setHoveredMapType] = useState<
     ChoosableDraftType | undefined
@@ -176,10 +188,12 @@ function DraftPrechoice() {
   const playerCount = player.players.length;
 
   const maxSlices = useMemo(() => {
-    const tileGameSets: GameSet[] =
-      draftMode === "twilightFalls"
-        ? ["base", "pok", "te"]
-        : content.getTileGameSets();
+    const tileGameSets: GameSet[] = [
+      ...(draftMode === "twilightFalls"
+        ? (["base", "pok", "te"] as GameSet[])
+        : content.getTileGameSets()),
+      ...extraTileGameSets,
+    ];
     return Math.max(
       playerCount,
       getMaxAvailableSlices(
@@ -191,6 +205,7 @@ function DraftPrechoice() {
   }, [
     content,
     draftMode,
+    extraTileGameSets,
     faction.minorFactionsMode,
     map.selectedMapType,
     playerCount,
@@ -223,7 +238,7 @@ function DraftPrechoice() {
         numFactions: kings.numKings, // Configurable number of kings
         numKings: kings.numKings,
         factionGameSets: ["twilightsFall"], // Only Mahact Kings faction set
-        tileGameSets: ["base", "pok", "te"],
+        tileGameSets: ["base", "pok", "te", ...extraTileGameSets],
         numSlices: Number(slices.numSlices),
         numReferenceCardPacks: referenceCardPacks.numReferenceCardPacks,
         randomizeMap: true,
@@ -392,10 +407,17 @@ function DraftPrechoice() {
       <div className={classes.page}>
         {(mapSlicesString ||
           discordData ||
+          albion ||
           invalidDraftParameters) && (
           <div className={classes.banners}>
             {mapSlicesString && <SeededMapBanner />}
             {discordData && <DiscordBanner />}
+            {albion && (
+              <Notice tone="success" title="Albion added to the tile pool">
+                The custom Albion system (0/2, cultural, biotic skip) will be
+                included in this draft&apos;s tile pool.
+              </Notice>
+            )}
             {invalidDraftParameters && (
               <Notice tone="danger" title="Invalid draft parameters">
                 Could not generate a draft with the given parameters. Please

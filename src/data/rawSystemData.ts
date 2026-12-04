@@ -783,6 +783,24 @@ export const rawSystems: Record<string, RawSystem> = {
     wormholes: [],
     anomalies: [],
   },
+  // Custom tile for the Through the Wormhole January event: a reskinned
+  // Vorhal. Only enters the pool via the "albion" tile game set.
+  ALBION: {
+    id: "ALBION",
+    planets: [
+      {
+        name: "Albion",
+        resources: 0,
+        influence: 2,
+        tech: ["BIOTIC"],
+        legendary: false,
+        trait: ["CULTURAL"],
+      },
+    ],
+    type: "BLUE",
+    wormholes: [],
+    anomalies: [],
+  },
   64: {
     id: "64",
     planets: [
