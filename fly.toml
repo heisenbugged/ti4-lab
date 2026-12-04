@@ -8,8 +8,11 @@ primary_region = 'dfw'
 
 [build]
 
+[env]
+  METRICS_PORT = "9091"
+
 [metrics]
-  port = 3000
+  port = 9091
   path = "/metrics"
 
 [[mounts]]

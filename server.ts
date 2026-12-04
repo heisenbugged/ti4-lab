@@ -38,10 +38,16 @@ app.get("/health", (_req, res) => {
   res.status(200).send("OK");
 });
 
-app.get("/metrics", async (_req, res) => {
-  res.set("Content-Type", register.contentType);
-  res.end(await register.metrics());
-});
+// Metrics live on a separate port that isn't exposed publicly; Fly scrapes it
+// over the private network (see [metrics] in fly.toml).
+if (process.env.METRICS_PORT) {
+  const metricsApp = express();
+  metricsApp.get("/metrics", async (_req, res) => {
+    res.set("Content-Type", register.contentType);
+    res.end(await register.metrics());
+  });
+  metricsApp.listen(Number(process.env.METRICS_PORT), "::");
+}
 
 app.use(metricsMiddleware);
 
