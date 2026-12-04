@@ -1,6 +1,7 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import type { DraftSettings, DiscordData } from "~/types";
+import { useMemo } from "react";
+import type { DraftSettings, DiscordData, GameSet } from "~/types";
 import type {
   SliceGenerationSettings,
   SliceSettingsFormatType,
@@ -13,6 +14,12 @@ import "../new/-handoff";
 
 const prechoiceRoute = getRouteApi("/draft/prechoice");
 
+/** Tile sets switched on by URL params rather than the content toggles. */
+export const useExtraTileGameSets = (): GameSet[] => {
+  const albion = prechoiceRoute.useSearch({ select: (s) => s.albion });
+  return useMemo(() => (albion ? ["albion"] : []), [albion]);
+};
+
 export const useDraftSettingsBuilder = (
   sliceSettings: Record<SliceSettingsFormatType, SliceGenerationSettings>,
 ) => {
@@ -21,10 +28,11 @@ export const useDraftSettingsBuilder = (
   const faction = useDraftSetup((state) => state.faction);
   const slices = useDraftSetup((state) => state.slices);
   const format = useDraftSetup((state) => state.format);
+  const extraTileGameSets = useExtraTileGameSets();
 
   const buildDraftSettings = (): DraftSettings => {
     const factionGameSets = content.getFactionGameSets();
-    const tileGameSets = content.getTileGameSets();
+    const tileGameSets = [...content.getTileGameSets(), ...extraTileGameSets];
     const hasMinorFactions = !!faction.minorFactionsMode;
 
     const draftSettings: DraftSettings = {

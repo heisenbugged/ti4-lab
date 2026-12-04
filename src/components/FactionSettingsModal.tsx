@@ -15,6 +15,7 @@ const gameSetLabel: Record<GameSet, string> = {
   drahn: "Drahn",
   unchartedstars: "Uncharted Stars",
   twilightsFall: "Twilight's Fall",
+  albion: "Albion",
 };
 
 type Props = {

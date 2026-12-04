@@ -10,7 +10,8 @@ export type GameSet =
   | "discordantexp"
   | "unchartedstars"
   | "drahn"
-  | "twilightsFall";
+  | "twilightsFall"
+  | "albion";
 
 // green = home
 // blue = planet tile

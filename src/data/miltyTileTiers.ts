@@ -1,7 +1,7 @@
 import { ChoosableTier } from "~/draft";
 import { FactionId, SystemId } from "~/types";
 
-const miltyTiers: Record<ChoosableTier, number[]> = {
+const miltyTiers: Record<ChoosableTier, (number | string)[]> = {
   high: [
     28, 29, 30, 32, 33, 35, 36, 38, 69, 70, 71, 75,
     // TE
@@ -19,6 +19,8 @@ const miltyTiers: Record<ChoosableTier, number[]> = {
   low: [19, 20, 21, 22, 23, 24, 25, 59, 60, 61, 62, 63,
     // TE
     102, 104,
+    // Custom
+    "ALBION",
   ],
   red: [
     39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 67, 68, 77, 78, 79, 80, 113,
