@@ -320,12 +320,19 @@ export const hydratedMapStringsAtom = atom((get) => {
   };
 });
 
+/** Muaat supernova; any player can place it via a paradigm in Twilight's Fall. */
+const MUAAT_SUPERNOVA_ID = "81";
+
 export const hydratedTileListAtom = atom((get) => {
   const map = get(hydratedMapAtom);
   const homeSystemId = get(homeSystemIdResolverAtom);
+  const { settings } = get(draftStoreAtom).draft;
+  const extraTiles =
+    settings.draftGameMode === "twilightsFall" ? [MUAAT_SUPERNOVA_ID] : [];
+  const options = { homeSystemId, extraTiles };
   return {
-    all: getTileList(map, { homeSystemId }),
-    withoutHyperlanes: getTileList(map, { homeSystemId, hideHyperlanes: true }),
+    all: getTileList(map, options),
+    withoutHyperlanes: getTileList(map, { ...options, hideHyperlanes: true }),
   };
 });
 

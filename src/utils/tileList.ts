@@ -6,6 +6,8 @@ type TileListOptions = {
   homeSystemId: (tile: HomeTile) => SystemId | "0" | undefined;
   /** Leave hyperlane tiles out of the list. */
   hideHyperlanes?: boolean;
+  /** Tiles that aren't on the map at setup but can enter play. */
+  extraTiles?: SystemId[];
 };
 
 /**
@@ -32,7 +34,7 @@ function compareTileNumbers(a: string, b: string): number {
  * for people pulling tiles out of the box, not for import into other tools.
  */
 export function getTileList(map: Map, options: TileListOptions): string[] {
-  const tiles: string[] = [];
+  const tiles: string[] = [...(options.extraTiles ?? [])];
 
   for (const tile of map) {
     if (tile.type === "SYSTEM") {

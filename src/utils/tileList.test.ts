@@ -75,6 +75,19 @@ describe("getTileList", () => {
     ]);
   });
 
+  it("includes extra tiles that can enter play later", () => {
+    const map = buildMap([
+      { type: "SYSTEM", systemId: "18" },
+      { type: "SYSTEM", systemId: "100" },
+    ]);
+
+    expect(getTileList(map, { homeSystemId, extraTiles: ["81"] })).toEqual([
+      "18",
+      "81",
+      "100",
+    ]);
+  });
+
   it("sorts non-numeric tile ids after numbered tiles", () => {
     const map = buildMap([
       { type: "SYSTEM", systemId: "ALBION" },
