@@ -18,7 +18,7 @@ import {
   usesLegendaryMecatol,
   withLegendaryMecatol,
 } from "~/utils/map";
-import { getTileList } from "~/utils/tileList";
+import { getExtraTiles, getTileList } from "~/utils/tileList";
 import { atom } from "jotai/vanilla";
 import { useAtom } from "jotai";
 import { draftConfig } from "~/draft";
@@ -320,15 +320,12 @@ export const hydratedMapStringsAtom = atom((get) => {
   };
 });
 
-/** Muaat supernova; any player can place it via a paradigm in Twilight's Fall. */
-const MUAAT_SUPERNOVA_ID = "81";
-
 export const hydratedTileListAtom = atom((get) => {
   const map = get(hydratedMapAtom);
   const homeSystemId = get(homeSystemIdResolverAtom);
   const { settings } = get(draftStoreAtom).draft;
-  const extraTiles =
-    settings.draftGameMode === "twilightsFall" ? [MUAAT_SUPERNOVA_ID] : [];
+  const factions = get(hydratedPlayersAtom).map((p) => p.faction);
+  const extraTiles = getExtraTiles(settings, factions);
   const options = { homeSystemId, extraTiles };
   return {
     all: getTileList(map, options),

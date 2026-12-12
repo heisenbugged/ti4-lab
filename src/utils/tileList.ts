@@ -1,5 +1,29 @@
 import { systemData } from "~/data/systemData";
-import type { HomeTile, Map, SystemId } from "~/types";
+import type {
+  DraftSettings,
+  FactionId,
+  HomeTile,
+  Map,
+  SystemId,
+} from "~/types";
+import { usesThundersEdge } from "./map";
+
+const MUAAT_SUPERNOVA_ID = "81";
+
+/**
+ * Tiles that aren't on the map at setup but can enter play, so the group
+ * needs them on hand.
+ */
+export function getExtraTiles(
+  settings: DraftSettings,
+  factions: (FactionId | undefined)[],
+): SystemId[] {
+  // Twilight's Fall: any player can place the supernova via a paradigm.
+  const twilightsFall = settings.draftGameMode === "twilightsFall";
+  // Thunder's Edge: Muaat can bring the supernova into play.
+  const teMuaat = usesThundersEdge(settings) && factions.includes("muaat");
+  return twilightsFall || teMuaat ? [MUAAT_SUPERNOVA_ID] : [];
+}
 
 type TileListOptions = {
   /** Resolves a home tile to its system id, or undefined when not yet known. */

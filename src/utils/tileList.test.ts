@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Map, Tile } from "~/types";
-import { getTileList } from "./tileList";
+import type { DraftSettings, Map, Tile } from "~/types";
+import { getExtraTiles, getTileList } from "./tileList";
 
 const pos = { x: 0, y: 0 };
 
@@ -95,5 +95,30 @@ describe("getTileList", () => {
     ]);
 
     expect(getTileList(map, { homeSystemId })).toEqual(["18", "ALBION"]);
+  });
+});
+
+describe("getExtraTiles", () => {
+  const settings = (overrides: Partial<DraftSettings>) =>
+    ({
+      factionGameSets: ["base", "pok"],
+      tileGameSets: ["base", "pok"],
+      ...overrides,
+    }) as DraftSettings;
+
+  it("adds the supernova for every Twilight's Fall draft", () => {
+    expect(
+      getExtraTiles(settings({ draftGameMode: "twilightsFall" }), ["sol"]),
+    ).toEqual(["81"]);
+  });
+
+  it("adds the supernova for Thunder's Edge drafts with Muaat", () => {
+    const te = settings({ factionGameSets: ["base", "pok", "te"] });
+    expect(getExtraTiles(te, ["sol", "muaat"])).toEqual(["81"]);
+    expect(getExtraTiles(te, ["sol", undefined])).toEqual([]);
+  });
+
+  it("does not add the supernova without Thunder's Edge", () => {
+    expect(getExtraTiles(settings({}), ["muaat"])).toEqual([]);
   });
 });
