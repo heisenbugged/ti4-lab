@@ -1,4 +1,4 @@
-import { systemData } from "~/data/systemData";
+import { isMecatolRex, systemData } from "~/data/systemData";
 import { System, SystemId } from "~/types";
 import { ChoosableTier, TieredSystems } from "./types";
 
@@ -27,7 +27,7 @@ const SYSTEM_TIER = {
  */
 export function calculateTier(system: System) {
   // Handle some special cases before looking at blue systems.
-  if (system.id === "18") {
+  if (isMecatolRex(system.id)) {
     return SYSTEM_TIER.MECATOL;
   } else if (system.id === "81") {
     return SYSTEM_TIER.OTHER; // muaat hero supernova.id

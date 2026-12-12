@@ -1,3 +1,4 @@
+import { isMecatolRex } from "~/data/systemData";
 import { Tile } from "~/types";
 import { SystemTile } from "./tiles/SystemTile";
 import { EmptyTile } from "./tiles/EmptyTile";
@@ -55,7 +56,6 @@ type Props = {
   onHomeHover?: (idx: number | null) => void;
   closeTileMode?: boolean;
 };
-const MECATOL_REX_ID = "18";
 
 export function MapTile(props: Props) {
   const { originalArt } = useDraftUiSettings();
@@ -230,7 +230,7 @@ function AbstractArtMapTile(props: Props) {
       break;
   }
 
-  if (tile.type === "SYSTEM" && tile.systemId === MECATOL_REX_ID) {
+  if (tile.type === "SYSTEM" && isMecatolRex(tile.systemId)) {
     Tile = <MecatolTile {...props} tile={tile} disablePopover={isDragging} />;
   }
 

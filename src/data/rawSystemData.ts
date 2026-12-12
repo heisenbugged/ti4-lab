@@ -1660,6 +1660,24 @@ export const rawSystems: Record<string, RawSystem> = {
     wormholes: [],
     anomalies: [],
   },
+  // Thunder's Edge legendary Mecatol Rex (replaces 18 at the center)
+  112: {
+    id: "112",
+    planets: [
+      {
+        name: "Mecatol Rex",
+        resources: 1,
+        influence: 6,
+        legendary: true,
+        legendaryTitle: "The Galactic Council",
+        legendaryDescription:
+          "You may exhaust this card and discard 1 secret objective at the end of your turn to draw 1 secret objective.",
+      },
+    ],
+    type: "BLUE",
+    wormholes: [],
+    anomalies: [],
+  },
   113: {
     id: "113",
     planets: [],

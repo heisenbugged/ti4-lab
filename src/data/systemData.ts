@@ -82,12 +82,20 @@ export const factionSystems: Record<FactionId, System> = Object.values(
   {} as Record<FactionId, System>,
 );
 
+export const MECATOL_REX_ID = "18";
+/** Thunder's Edge legendary Mecatol Rex, used in place of 18. */
+export const LEGENDARY_MECATOL_REX_ID = "112";
+
+export function isMecatolRex(systemId: SystemId): boolean {
+  return systemId === MECATOL_REX_ID || systemId === LEGENDARY_MECATOL_REX_ID;
+}
+
 export const draftableSystemIds = Object.values(systemData)
   .filter(
     (system) =>
       (system.type === "BLUE" || system.type === "RED") &&
       Number(system.id) < 92 &&
-      system.id !== "18" && // cannot draft mecatol
+      !isMecatolRex(system.id) && // cannot draft mecatol
       system.id !== "82" && // cannot draft mallice
       system.id !== "81", // cannot draft muaat hero supernova
   )
@@ -97,7 +105,9 @@ export const thunderSystemIds = Object.values(systemData)
   .filter(
     (system) =>
       (system.type === "BLUE" || system.type === "RED") &&
-      Number(system.id) >= 92 && Number(system.id) < 150,
+      Number(system.id) >= 92 &&
+      Number(system.id) < 150 &&
+      !isMecatolRex(system.id), // cannot draft legendary mecatol
   )
   .map((system) => system.id);
 

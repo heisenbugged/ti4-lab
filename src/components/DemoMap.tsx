@@ -1,3 +1,4 @@
+import { isMecatolRex } from "~/data/systemData";
 import { DemoTile } from "~/types";
 import {
   calcHexHeight,
@@ -82,7 +83,7 @@ function DemoMapTile({
         color={playerColors[tile.playerNumber]}
       />
     );
-  } else if (tile.type === "SYSTEM" && tile.systemId === "18") {
+  } else if (tile.type === "SYSTEM" && isMecatolRex(tile.systemId)) {
     Tile = <MecatolTile mapId={`${mapId}-mecatol`} tile={tile} hideValues />;
   } else if (tile.type === "SYSTEM") {
     Tile = <SystemTile mapId={`${mapId}-system`} tile={tile} hideValues />;
