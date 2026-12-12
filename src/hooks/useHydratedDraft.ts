@@ -12,7 +12,12 @@ import {
   FactionId,
   HomeTile,
 } from "~/types";
-import { hydrateMap, hydratePresetMap } from "~/utils/map";
+import {
+  hydrateMap,
+  hydratePresetMap,
+  usesLegendaryMecatol,
+  withLegendaryMecatol,
+} from "~/utils/map";
 import { getTileList } from "~/utils/tileList";
 import { atom } from "jotai/vanilla";
 import { useAtom } from "jotai";
@@ -281,16 +286,19 @@ export const hydratedMapAtom = atom((get) => {
   const hydratedPlayers = get(hydratedPlayersAtom);
   const selections = computePlayerSelections(hydratedPlayers);
 
-  if (store.draft.settings.draftGameMode === "presetMap") {
-    return hydratePresetMap(store.draft.presetMap, selections);
-  }
+  const { settings } = store.draft;
 
-  return hydrateMap(
-    draftConfig[store.draft.settings.type],
-    store.draft.presetMap,
-    store.draft.slices,
-    selections,
-  );
+  const map =
+    settings.draftGameMode === "presetMap"
+      ? hydratePresetMap(store.draft.presetMap, selections)
+      : hydrateMap(
+          draftConfig[settings.type],
+          store.draft.presetMap,
+          store.draft.slices,
+          selections,
+        );
+
+  return usesLegendaryMecatol(settings) ? withLegendaryMecatol(map) : map;
 });
 
 const homeSystemIdResolverAtom = atom((get) => {

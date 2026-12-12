@@ -50,6 +50,7 @@ export const useDraftSettingsBuilder = (
       allowHomePlanetSearch: format.allowHomePlanetSearch,
       allowEmptyTiles: format.allowEmptyTiles,
       draftPlayerColors: format.draftPlayerColors,
+      legendaryMecatol: format.legendaryMecatol,
       modifiers: format.banFactions
         ? { banFactions: { numFactions: 1 } }
         : undefined,

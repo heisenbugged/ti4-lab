@@ -267,6 +267,12 @@ export type DraftSettings = {
   /** Minor factions variant. */
   minorFactionsMode?: MinorFactionsMode;
 
+  /**
+   * Use the Thunder's Edge legendary Mecatol Rex (112) at the center instead
+   * of 18. Only applies when Thunder's Edge is in use; defaults to true.
+   */
+  legendaryMecatol?: boolean;
+
   draftGameMode?: "twilightsFall" | "texasStyle" | "presetMap";
   texasFactionHandSize?: number;
   texasAllowFactionRedraw?: boolean;
