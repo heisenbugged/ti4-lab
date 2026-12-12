@@ -7,7 +7,7 @@ description: Build/launch/drive recipe for verifying TI4 Lab changes at runtime
 
 ## Launch
 
-- Dev server: `TI4_LAB_DATABASE_PATH=file:///Users/jstrong/webapps/ti4-lab/sqlite.db npm run dev` (port 3000, hardcoded in server.ts). The DB path must be a `file://` URL — a bare path (absolute or relative) crashes `config.server.ts` with ERR_INVALID_URL.
+- Dev server: `TI4_LAB_DATABASE_PATH="file://$(git rev-parse --show-toplevel)/sqlite.db" npm run dev` from the repo (port 3000, hardcoded in server.ts). better-sqlite3 creates the DB file and migrations run on startup if it doesn't exist yet. The DB path must be a `file://` URL — a bare path (absolute or relative) crashes `config.server.ts` with ERR_INVALID_URL.
 - A dev server is often already running on :3000 with Vite HMR — check `lsof -nP -iTCP:3000 -sTCP:LISTEN` first and just reuse it; file edits hot-reload.
 
 ## Drive / capture
