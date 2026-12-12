@@ -22,6 +22,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
 import {
   hydratedMapStringsAtom,
+  hydratedTileListAtom,
   useHydratedDraft,
 } from "~/hooks/useHydratedDraft";
 import type { ExternalMapStringFormat } from "~/mapgen/utils/externalMapStringCodec";
@@ -63,10 +64,7 @@ export function FinalizedDraft() {
   const [mapStringFormat, setMapStringFormat] =
     useState<ExternalMapStringFormat>("ttpg");
   const mapString = mapStrings[mapStringFormat];
-  const usedTiles = mapStrings.ttpg
-    .split(" ")
-    .filter((id) => id && id !== "0")
-    .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
+  const [usedTiles] = useAtom(hydratedTileListAtom);
 
   const handleSoundboardClick = () => {
     const factionIds = hydratedPlayers
@@ -207,8 +205,8 @@ export function FinalizedDraft() {
           <section className={classes.sec}>
             <SectionHeader title="Tiles" />
             <ul className={classes.tiles} aria-label="Tiles used">
-              {usedTiles.map((id) => (
-                <li key={id}>{id}</li>
+              {usedTiles.map((id, i) => (
+                <li key={`${id}-${i}`}>{id}</li>
               ))}
             </ul>
           </section>

@@ -13,6 +13,7 @@ import {
   HomeTile,
 } from "~/types";
 import { hydrateMap, hydratePresetMap } from "~/utils/map";
+import { getTileList } from "~/utils/tileList";
 import { atom } from "jotai/vanilla";
 import { useAtom } from "jotai";
 import { draftConfig } from "~/draft";
@@ -292,23 +293,30 @@ export const hydratedMapAtom = atom((get) => {
   );
 });
 
+const homeSystemIdResolverAtom = atom((get) => {
+  const hydratedPlayers = get(hydratedPlayersAtom);
+  return (tile: HomeTile) => {
+    const player = hydratedPlayers.find((p) => p.id === tile.playerId);
+    const faction = player?.homeSystemFactionId ?? player?.faction;
+    return faction ? factionSystems[faction]?.id : "0";
+  };
+});
+
 export const hydratedMapStringsAtom = atom((get) => {
   const hydratedMap = get(hydratedMapAtom);
-  const hydratedPlayers = get(hydratedPlayersAtom);
-
-  const options = {
-    homeSystemId: (tile: HomeTile) => {
-      const player = hydratedPlayers.find((p) => p.id === tile.playerId);
-      const faction = player?.homeSystemFactionId ?? player?.faction;
-      return faction ? factionSystems[faction]?.id : "0";
-    },
-  } as const;
+  const options = { homeSystemId: get(homeSystemIdResolverAtom) } as const;
 
   return {
     ttpg: encodeTtpgMapString(hydratedMap, options),
     async: encodeAsyncMapString(hydratedMap, options),
   };
 });
+
+export const hydratedTileListAtom = atom((get) =>
+  getTileList(get(hydratedMapAtom), {
+    homeSystemId: get(homeSystemIdResolverAtom),
+  }),
+);
 
 export function useHydratedDraft() {
   const { pickForAnyone } = useDraftUiSettings();

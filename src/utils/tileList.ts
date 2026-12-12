@@ -1,0 +1,44 @@
+import type { HomeTile, Map, SystemId } from "~/types";
+
+type TileListOptions = {
+  /** Resolves a home tile to its system id, or undefined when not yet known. */
+  homeSystemId: (tile: HomeTile) => SystemId | "0" | undefined;
+};
+
+/**
+ * Physical tile number for a system id. Hyperlanes are stored per side
+ * (e.g. "83A" / "83B"), but both sides are the same cardboard tile.
+ */
+function physicalTileNumber(systemId: SystemId): string {
+  return systemId.replace(/^(\d+)[AB]$/i, "$1");
+}
+
+function compareTileNumbers(a: string, b: string): number {
+  const na = Number(a);
+  const nb = Number(b);
+  const aNumeric = !Number.isNaN(na);
+  const bNumeric = !Number.isNaN(nb);
+  if (aNumeric && bNumeric) return na - nb;
+  if (aNumeric !== bNumeric) return aNumeric ? -1 : 1;
+  return a.localeCompare(b);
+}
+
+/**
+ * Sorted list of the physical tile numbers needed to set up a drafted map,
+ * including the center tile. Unlike the external map strings, this is meant
+ * for people pulling tiles out of the box, not for import into other tools.
+ */
+export function getTileList(map: Map, options: TileListOptions): string[] {
+  const tiles: string[] = [];
+
+  for (const tile of map) {
+    if (tile.type === "SYSTEM") {
+      tiles.push(physicalTileNumber(tile.systemId));
+    } else if (tile.type === "HOME") {
+      const id = options.homeSystemId(tile);
+      if (id && id !== "0") tiles.push(id);
+    }
+  }
+
+  return tiles.sort(compareTileNumbers);
+}
