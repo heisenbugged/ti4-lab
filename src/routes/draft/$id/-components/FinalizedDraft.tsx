@@ -12,6 +12,7 @@ import {
   Panel,
   SectionHeader,
   Segmented,
+  Switch,
   Table,
   Text,
 } from "~/ui";
@@ -64,7 +65,9 @@ export function FinalizedDraft() {
   const [mapStringFormat, setMapStringFormat] =
     useState<ExternalMapStringFormat>("ttpg");
   const mapString = mapStrings[mapStringFormat];
-  const [usedTiles] = useAtom(hydratedTileListAtom);
+  const [tileList] = useAtom(hydratedTileListAtom);
+  const [hideHyperlanes, setHideHyperlanes] = useState(false);
+  const usedTiles = hideHyperlanes ? tileList.withoutHyperlanes : tileList.all;
 
   const handleSoundboardClick = () => {
     const factionIds = hydratedPlayers
@@ -203,7 +206,13 @@ export function FinalizedDraft() {
           )}
 
           <section className={classes.sec}>
-            <SectionHeader title="Tiles" />
+            <SectionHeader title="Tiles">
+              <Switch
+                label="Hide hyperlanes"
+                checked={hideHyperlanes}
+                onChange={setHideHyperlanes}
+              />
+            </SectionHeader>
             <ul className={classes.tiles} aria-label="Tiles used">
               {usedTiles.map((id, i) => (
                 <li key={`${id}-${i}`}>{id}</li>

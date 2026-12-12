@@ -1,8 +1,11 @@
+import { systemData } from "~/data/systemData";
 import type { HomeTile, Map, SystemId } from "~/types";
 
 type TileListOptions = {
   /** Resolves a home tile to its system id, or undefined when not yet known. */
   homeSystemId: (tile: HomeTile) => SystemId | "0" | undefined;
+  /** Leave hyperlane tiles out of the list. */
+  hideHyperlanes?: boolean;
 };
 
 /**
@@ -33,6 +36,8 @@ export function getTileList(map: Map, options: TileListOptions): string[] {
 
   for (const tile of map) {
     if (tile.type === "SYSTEM") {
+      const isHyperlane = systemData[tile.systemId]?.type === "HYPERLANE";
+      if (options.hideHyperlanes && isHyperlane) continue;
       tiles.push(physicalTileNumber(tile.systemId));
     } else if (tile.type === "HOME") {
       const id = options.homeSystemId(tile);

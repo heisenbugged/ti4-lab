@@ -61,6 +61,20 @@ describe("getTileList", () => {
     ]);
   });
 
+  it("can leave hyperlanes out", () => {
+    const map = buildMap([
+      { type: "SYSTEM", systemId: "18" },
+      { type: "SYSTEM", systemId: "83B", rotation: 180 },
+      { type: "SYSTEM", systemId: "119" },
+      { type: "SYSTEM", systemId: "26" },
+    ]);
+
+    expect(getTileList(map, { homeSystemId, hideHyperlanes: true })).toEqual([
+      "18",
+      "26",
+    ]);
+  });
+
   it("sorts non-numeric tile ids after numbered tiles", () => {
     const map = buildMap([
       { type: "SYSTEM", systemId: "ALBION" },

@@ -320,11 +320,14 @@ export const hydratedMapStringsAtom = atom((get) => {
   };
 });
 
-export const hydratedTileListAtom = atom((get) =>
-  getTileList(get(hydratedMapAtom), {
-    homeSystemId: get(homeSystemIdResolverAtom),
-  }),
-);
+export const hydratedTileListAtom = atom((get) => {
+  const map = get(hydratedMapAtom);
+  const homeSystemId = get(homeSystemIdResolverAtom);
+  return {
+    all: getTileList(map, { homeSystemId }),
+    withoutHyperlanes: getTileList(map, { homeSystemId, hideHyperlanes: true }),
+  };
+});
 
 export function useHydratedDraft() {
   const { pickForAnyone } = useDraftUiSettings();
