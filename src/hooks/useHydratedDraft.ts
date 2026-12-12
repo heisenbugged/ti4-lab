@@ -12,7 +12,13 @@ import {
   FactionId,
   HomeTile,
 } from "~/types";
-import { hydrateMap, hydratePresetMap } from "~/utils/map";
+import {
+  hydrateMap,
+  hydratePresetMap,
+  usesLegendaryMecatol,
+  withLegendaryMecatol,
+} from "~/utils/map";
+import { getExtraTiles, getTileList } from "~/utils/tileList";
 import { atom } from "jotai/vanilla";
 import { useAtom } from "jotai";
 import { draftConfig } from "~/draft";
@@ -280,33 +286,50 @@ export const hydratedMapAtom = atom((get) => {
   const hydratedPlayers = get(hydratedPlayersAtom);
   const selections = computePlayerSelections(hydratedPlayers);
 
-  if (store.draft.settings.draftGameMode === "presetMap") {
-    return hydratePresetMap(store.draft.presetMap, selections);
-  }
+  const { settings } = store.draft;
 
-  return hydrateMap(
-    draftConfig[store.draft.settings.type],
-    store.draft.presetMap,
-    store.draft.slices,
-    selections,
-  );
+  const map =
+    settings.draftGameMode === "presetMap"
+      ? hydratePresetMap(store.draft.presetMap, selections)
+      : hydrateMap(
+          draftConfig[settings.type],
+          store.draft.presetMap,
+          store.draft.slices,
+          selections,
+        );
+
+  return usesLegendaryMecatol(settings) ? withLegendaryMecatol(map) : map;
+});
+
+const homeSystemIdResolverAtom = atom((get) => {
+  const hydratedPlayers = get(hydratedPlayersAtom);
+  return (tile: HomeTile) => {
+    const player = hydratedPlayers.find((p) => p.id === tile.playerId);
+    const faction = player?.homeSystemFactionId ?? player?.faction;
+    return faction ? factionSystems[faction]?.id : "0";
+  };
 });
 
 export const hydratedMapStringsAtom = atom((get) => {
   const hydratedMap = get(hydratedMapAtom);
-  const hydratedPlayers = get(hydratedPlayersAtom);
-
-  const options = {
-    homeSystemId: (tile: HomeTile) => {
-      const player = hydratedPlayers.find((p) => p.id === tile.playerId);
-      const faction = player?.homeSystemFactionId ?? player?.faction;
-      return faction ? factionSystems[faction]?.id : "0";
-    },
-  } as const;
+  const options = { homeSystemId: get(homeSystemIdResolverAtom) } as const;
 
   return {
     ttpg: encodeTtpgMapString(hydratedMap, options),
     async: encodeAsyncMapString(hydratedMap, options),
+  };
+});
+
+export const hydratedTileListAtom = atom((get) => {
+  const map = get(hydratedMapAtom);
+  const homeSystemId = get(homeSystemIdResolverAtom);
+  const { settings } = get(draftStoreAtom).draft;
+  const factions = get(hydratedPlayersAtom).map((p) => p.faction);
+  const extraTiles = getExtraTiles(settings, factions);
+  const options = { homeSystemId, extraTiles };
+  return {
+    all: getTileList(map, options),
+    withoutHyperlanes: getTileList(map, { ...options, hideHyperlanes: true }),
   };
 });
 

@@ -1,7 +1,12 @@
 import { mapStringOrder } from "~/data/mapStringOrder";
-import { factionSystems } from "~/data/systemData";
+import {
+  factionSystems,
+  LEGENDARY_MECATOL_REX_ID,
+  MECATOL_REX_ID,
+} from "~/data/systemData";
 import { DraftConfig } from "~/draft/types";
 import {
+  DraftSettings,
   Slice,
   HomeTile,
   Map,
@@ -148,6 +153,27 @@ export function hydrateMap(
   });
 
   return hydrated;
+}
+
+export function usesThundersEdge(settings: DraftSettings): boolean {
+  return (
+    settings.tileGameSets.includes("te") ||
+    settings.factionGameSets.includes("te")
+  );
+}
+
+/** Whether the center tile should be the legendary Mecatol Rex (112). */
+export function usesLegendaryMecatol(settings: DraftSettings): boolean {
+  return usesThundersEdge(settings) && (settings.legendaryMecatol ?? true);
+}
+
+/** Swaps Mecatol Rex (18) for the legendary version (112) on a map. */
+export function withLegendaryMecatol(map: Map): Map {
+  return map.map((tile) =>
+    tile.type === "SYSTEM" && tile.systemId === MECATOL_REX_ID
+      ? { ...tile, systemId: LEGENDARY_MECATOL_REX_ID }
+      : tile,
+  );
 }
 
 export function hydratePresetMap(

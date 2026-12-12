@@ -32,6 +32,7 @@ import { MAPS, ChoosableDraftType } from "./-maps";
 import { ReferenceCardPacksConfigurationSection } from "./-components/ReferenceCardPacksConfigurationSection";
 import { SlicesConfigurationSection } from "./-components/SlicesConfigurationSection";
 import { KingsConfigurationSection } from "./-components/KingsConfigurationSection";
+import { LegendaryMecatolSection } from "./-components/LegendaryMecatolSection";
 import { DraftConfigurationPanel } from "./-components/DraftConfigurationPanel";
 import { PlayerInputSection } from "~/routes/draft/new/-components/PlayerInputSection";
 import {
@@ -129,6 +130,8 @@ function DraftPrechoice() {
   const kings = useDraftSetup((state) => state.kings);
   const content = useDraftSetup((state) => state.content);
   const format = useDraftSetup((state) => state.format);
+  const texasUsesTE =
+    content.flags.withTETiles || content.flags.withTEFactions;
   const texas = useDraftSetup((state) => state.texas);
   const faction = useDraftSetup((state) => state.faction);
 
@@ -250,6 +253,7 @@ function DraftPrechoice() {
         draftPlayerColors: false,
         minorFactionsMode: undefined,
         draftGameMode: "twilightsFall",
+        legendaryMecatol: format.legendaryMecatol,
       };
 
       navigate({
@@ -501,6 +505,7 @@ function DraftPrechoice() {
                       <SlicesConfigurationSection maxSlices={maxSlices} />
                       <ReferenceCardPacksConfigurationSection />
                       <KingsConfigurationSection />
+                      <LegendaryMecatolSection />
                     </div>
                   </>
                 )}
@@ -518,6 +523,7 @@ function DraftPrechoice() {
                       onChangeHandSize={texas.setFactionHandSize}
                       onToggleRedraw={texas.setAllowRedraw}
                     />
+                    {texasUsesTE && <LegendaryMecatolSection />}
                   </>
                 )}
               </div>

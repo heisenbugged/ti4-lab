@@ -23,6 +23,7 @@ import {
   useDisclosure,
 } from "~/ui";
 import { useDraftSetup } from "../-store";
+import { LegendaryIcon } from "~/components/icons/LegendaryIcon";
 import { isMiltyVariant, isMiltyEqVariant } from "../-maps";
 import { ContentPacksSection } from "./ContentPacksSection";
 import layout from "../prechoice.module.css";
@@ -149,6 +150,7 @@ export function DraftConfigurationPanel({ maxSlices }: Props) {
     state.content.getFactionGameSets(),
   );
   const factionConstraints = faction.getFactionConstraints();
+  const usesTE = content.flags.withTETiles || content.flags.withTEFactions;
 
   const [
     factionSettingsOpened,
@@ -304,6 +306,17 @@ export function DraftConfigurationPanel({ maxSlices }: Props) {
               format.setDraftPlayerColors(!format.draftPlayerColors)
             }
           />
+          {usesTE && (
+            <RuleCard
+              title="Legendary Mecatol Rex"
+              description="Use Thunder's Edge tile 112 at the center"
+              art={<LegendaryIcon />}
+              checked={format.legendaryMecatol}
+              onToggle={() =>
+                format.setLegendaryMecatol(!format.legendaryMecatol)
+              }
+            />
+          )}
           <RuleCard
             title="Faction bags"
             description="Pre-assign faction choices to each player"

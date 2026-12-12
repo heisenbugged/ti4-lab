@@ -121,12 +121,14 @@ type DraftSetupStore = {
     allowEmptyTiles: boolean;
     allowHomePlanetSearch: boolean;
     showMonumentImagesInFactionInfo: boolean;
+    legendaryMecatol: boolean;
     setDraftSpeaker: (v: boolean) => void;
     setBanFactions: (v: boolean) => void;
     setDraftPlayerColors: (v: boolean) => void;
     setAllowEmptyTiles: (v: boolean) => void;
     setAllowHomePlanetSearch: (v: boolean) => void;
     setShowMonumentImagesInFactionInfo: (v: boolean) => void;
+    setLegendaryMecatol: (v: boolean) => void;
   };
   multidraft: {
     isMultidraft: boolean;
@@ -618,6 +620,7 @@ export const useDraftSetup = create<DraftSetupStore>()(
         allowEmptyTiles: false,
         allowHomePlanetSearch: false,
         showMonumentImagesInFactionInfo: false,
+        legendaryMecatol: true,
 
         setDraftSpeaker: (v: boolean) => {
           setAndValidate((state) => {
@@ -652,6 +655,12 @@ export const useDraftSetup = create<DraftSetupStore>()(
         setShowMonumentImagesInFactionInfo: (v: boolean) => {
           setAndValidate((state) => {
             state.format.showMonumentImagesInFactionInfo = v;
+          });
+        },
+
+        setLegendaryMecatol: (v: boolean) => {
+          setAndValidate((state) => {
+            state.format.legendaryMecatol = v;
           });
         },
       },
